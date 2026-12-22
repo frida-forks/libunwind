@@ -104,10 +104,12 @@ if cc.has_header('threads.h')
 endif
 
 # Type checks
+link_header = cfg.has('HAVE_LINK_H') ? 'link.h' : 'sys/link.h'
+link_prefix = '#include <@0@>'.format(link_header)
 if cc.has_type(
     'struct dl_phdr_info',
     args: '-D_GNU_SOURCE',
-    prefix: '#include <link.h>',
+    prefix: link_prefix,
 )
     cfg.set('HAVE_STRUCT_DL_PHDR_INFO', 1)
 endif
@@ -116,7 +118,7 @@ cfg.set(
     cc.has_member(
         'struct dl_phdr_info',
         'dlpi_subs',
-        prefix: '#include <link.h>',
+        prefix: link_prefix,
     ) ? 1 : false,
 )
 if cc.has_type('struct elf_prstatus', prefix: '#include <sys/procfs.h>')
@@ -136,7 +138,7 @@ endif
 if cc.has_function(
     'dl_iterate_phdr',
     args: '-D_GNU_SOURCE',
-    prefix: '#include <link.h>',
+    prefix: link_prefix,
 )
     cfg.set('HAVE_DL_ITERATE_PHDR', 1)
 endif
